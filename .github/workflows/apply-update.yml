@@ -1,0 +1,25 @@
+name: Apply portfolio update
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/apply-update.yml, "portfolio-update*.zip"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          ls portfolio-update*.zip || exit 0
+          for z in portfolio-update*.zip; do unzip -qo "$z"; rm "$z"; done
+          rm -f public/sertifikat_course_653_2707515_130126205703.pdf
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add -A
+          git commit -m "Redesign the portfolio and update the CV"
+          git push
+          gh workflow run deploy.yml
