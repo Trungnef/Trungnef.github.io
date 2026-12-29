@@ -1,170 +1,112 @@
-import React, { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { PROFILE } from "../data/profile";
 
-const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
-    const [activeSection, setActiveSection] = useState("Home");
+const LINKS = [
+  ["work", "Work"],
+  ["research", "Research"],
+  ["skills", "Skills"],
+  ["about", "About"],
+  ["contact", "Contact"],
+];
 
-    const navItems = [
-        { href: "#Home", label: "Home" },
-        { href: "#About", label: "About" },
-        { href: "#Portofolio", label: "Highlights" },
-        { href: "#Contact", label: "Contact" },
-    ];
+export default function Navbar({ motion, onToggleMotion }) {
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("top");
+  const [clear, setClear] = useState(true); // nothing to read runs behind the menu
+  const toggle = useRef(null);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 20);
-            const sections = navItems.map(item => {
-                const section = document.querySelector(item.href);
-                if (section) {
-                    return {
-                        id: item.href.replace("#", ""),
-                        offset: section.offsetTop - 550,
-                        height: section.offsetHeight
-                    };
-                }
-                return null;
-            }).filter(Boolean);
-
-            const currentPosition = window.scrollY;
-            const active = sections.find(section =>
-                currentPosition >= section.offset &&
-                currentPosition < section.offset + section.height
-            );
-
-            if (active) {
-                setActiveSection(active.id);
-            }
-        };
-
-        window.addEventListener("scroll", handleScroll);
-        handleScroll();
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
-
-    useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-    }, [isOpen]);
-
-    const scrollToSection = (e, href) => {
-        e.preventDefault();
-        const section = document.querySelector(href);
-        if (section) {
-            const top = section.offsetTop - 100;
-            window.scrollTo({
-                top: top,
-                behavior: "smooth"
-            });
-        }
-        setIsOpen(false);
-    };
-
-    return (
-        <nav
-            className={`fixed w-full top-0 z-50 transition-all duration-500 ${
-                isOpen
-                    ? "bg-[#030014]"
-                    : scrolled
-                    ? "bg-[#030014]/50 backdrop-blur-xl"
-                    : "bg-transparent"
-            }`}
-        >
-            <div className="mx-auto px-[5%] sm:px-[5%] lg:px-[10%]">
-                <div className="flex items-center justify-between h-16">
-                    <div className="flex-shrink-0">
-                        <a
-                            href="#Home"
-                            onClick={(e) => scrollToSection(e, "#Home")}
-                            className="text-xl font-bold bg-gradient-to-r from-[#a855f7] to-[#6366f1] bg-clip-text text-transparent"
-                        >
-                           Trune
-                        </a>
-                    </div>
-
-                    <div className="hidden md:block">
-                        <div className="ml-8 flex items-center space-x-8">
-                            {navItems.map((item) => (
-                                <a
-                                    key={item.label}
-                                    href={item.href}
-                                    onClick={(e) => scrollToSection(e, item.href)}
-                                    className="group relative px-1 py-2 text-sm font-medium"
-                                >
-                                    <span
-                                        className={`relative z-10 transition-colors duration-300 ${
-                                            activeSection === item.href.substring(1)
-                                                ? "bg-gradient-to-r from-[#6366f1] to-[#a855f7] bg-clip-text text-transparent font-semibold"
-                                                : "text-[#e2d3fd] group-hover:text-white"
-                                        }`}
-                                    >
-                                        {item.label}
-                                    </span>
-                                    <span
-                                        className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] transform origin-left transition-transform duration-300 ${
-                                            activeSection === item.href.substring(1)
-                                                ? "scale-x-100"
-                                                : "scale-x-0 group-hover:scale-x-100"
-                                        }`}
-                                    />
-                                </a>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="md:hidden">
-                        <button
-                            onClick={() => setIsOpen(!isOpen)}
-                            className={`relative p-2 text-[#e2d3fd] hover:text-white transition-transform duration-300 ease-in-out transform ${
-                                isOpen ? "rotate-90 scale-125" : "rotate-0 scale-100"
-                            }`}
-                        >
-                            {isOpen ? (
-                                <X className="w-6 h-6" />
-                            ) : (
-                                <Menu className="w-6 h-6" />
-                            )}
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div
-                className={`md:hidden transition-all duration-300 ease-in-out ${
-                    isOpen
-                        ? "max-h-screen opacity-100"
-                        : "max-h-0 opacity-0 overflow-hidden"
-                }`}
-            >
-                <div className="px-4 py-6 space-y-4">
-                    {navItems.map((item, index) => (
-                        <a
-                            key={item.label}
-                            href={item.href}
-                            onClick={(e) => scrollToSection(e, item.href)}
-                            className={`block px-4 py-3 text-lg font-medium transition-all duration-300 ease ${
-                                activeSection === item.href.substring(1)
-                                    ? "bg-gradient-to-r from-[#6366f1] to-[#a855f7] bg-clip-text text-transparent font-semibold"
-                                    : "text-[#e2d3fd] hover:text-white"
-                            }`}
-                            style={{
-                                transitionDelay: `${index * 100}ms`,
-                                transform: isOpen ? "translateX(0)" : "translateX(50px)",
-                                opacity: isOpen ? 1 : 0,
-                            }}
-                        >
-                            {item.label}
-                        </a>
-                    ))}
-                </div>
-            </div>
-        </nav>
+  // The section crossing the middle of the screen is the current one.
+  useEffect(() => {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        const entered = entries.find((entry) => entry.isIntersecting);
+        if (entered) setCurrent(entered.target.id);
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
     );
-};
+    for (const section of document.querySelectorAll("main > section")) watcher.observe(section);
+    return () => watcher.disconnect();
+  }, []);
 
-export default Navbar;
+  // The large name is the first thing to get there. With these margins only its top
+  // edge matters, however low or narrow the window is.
+  useEffect(() => {
+    const watcher = new IntersectionObserver(
+      (entries) => setClear(entries.pop().boundingClientRect.top >= 64),
+      { rootMargin: "-64px 100% 100%", threshold: 1 },
+    );
+    watcher.observe(document.querySelector(".hero h1"));
+    return () => watcher.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (event) => {
+      const escaped = event.key === "Escape";
+      if (escaped) toggle.current.focus();
+      if (escaped || (event.type === "click" && !event.target.closest(".nav"))) setOpen(false);
+    };
+    window.addEventListener("keydown", close);
+    window.addEventListener("click", close);
+    return () => {
+      window.removeEventListener("keydown", close);
+      window.removeEventListener("click", close);
+    };
+  }, [open]);
+
+  // Nobody should tab through the page underneath an open menu.
+  const onBlur = ({ currentTarget, relatedTarget }) => {
+    if (relatedTarget && !currentTarget.contains(relatedTarget)) setOpen(false);
+  };
+
+  return (
+    <nav
+      className="nav"
+      aria-label="Main"
+      data-open={open || undefined}
+      data-clear={clear || undefined}
+      data-at={current}
+      onBlur={onBlur}
+    >
+      <a className="nav__home" href="#top" onClick={() => setOpen(false)}>
+        {PROFILE.name}
+        <span className="unseen">, back to the top</span>
+      </a>
+      <button
+        type="button"
+        className="nav__motion"
+        aria-label={motion ? "Pause the animation" : "Play the animation"}
+        title={motion ? "Pause the animation" : "Play the animation"}
+        onClick={onToggleMotion}
+      >
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d={motion ? "M4 2.5h3v11H4zM9 2.5h3v11H9z" : "M4.5 2.2v11.6L13.5 8z"} fill="currentColor" />
+        </svg>
+      </button>
+      <button
+        ref={toggle}
+        type="button"
+        className="nav__toggle"
+        aria-expanded={open}
+        aria-controls="nav-links"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Close" : "Menu"}
+      </button>
+      <ul id="nav-links" className="nav__links" onClick={() => setOpen(false)}>
+        {LINKS.map(([id, label]) => (
+          <li key={id}>
+            <a href={`#${id}`} aria-current={current === id ? "location" : undefined}>
+              {label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a className="nav__cv" href={PROFILE.cvPath} download={PROFILE.cvFileName}>
+            Download CV
+          </a>
+        </li>
+      </ul>
+    </nav>
+  );
+}

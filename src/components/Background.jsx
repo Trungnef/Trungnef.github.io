@@ -10,13 +10,10 @@ const AnimatedBackground = () => {
 	]
 
 	useEffect(() => {
-		let currentScroll = 0
 		let requestId
 
-		const handleScroll = () => {
-			const newScroll = window.pageYOffset
-			const scrollDelta = newScroll - currentScroll
-			currentScroll = newScroll
+		const moveBlobs = () => {
+			const newScroll = window.scrollY
 
 			blobRefs.current.forEach((blob, index) => {
 				const initialPos = initialPositions[index]
@@ -32,8 +29,13 @@ const AnimatedBackground = () => {
 				blob.style.transform = `translate(${x}px, ${y}px)`
 				blob.style.transition = "transform 1.4s ease-out"
 			})
+		}
 
-			requestId = requestAnimationFrame(handleScroll)
+		// Once per scrolled frame. It must not schedule itself again: that kept four
+		// large blurred blobs repainting forever.
+		const handleScroll = () => {
+			cancelAnimationFrame(requestId)
+			requestId = requestAnimationFrame(moveBlobs)
 		}
 
 		window.addEventListener("scroll", handleScroll)

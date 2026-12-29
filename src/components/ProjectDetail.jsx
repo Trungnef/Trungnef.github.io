@@ -17,6 +17,7 @@ import {
 import Swal from "sweetalert2";
 import { toSlug } from "../utils/slug";
 import { PROFILE } from "../data/profile";
+import NotFound from "../Pages/404";
 
 const TECH_ICONS = {
   React: Globe,
@@ -106,11 +107,13 @@ const ProjectDetails = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [project, setProject] = useState(null);
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     const storedProjects = JSON.parse(localStorage.getItem("projects")) || [];
     const selectedProject = storedProjects.find((p) => toSlug(p.Title) === slug);
+    setMissing(!selectedProject);
 
     if (selectedProject) {
       setProject({
@@ -121,6 +124,8 @@ const ProjectDetails = () => {
       });
     }
   }, [slug]);
+
+  if (missing) return <NotFound />;
 
   if (!project) {
     return (

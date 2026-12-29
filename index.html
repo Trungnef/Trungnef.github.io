@@ -13,74 +13,83 @@
       window.history.replaceState(null, "", target);
     })();
   </script>
-  <link rel="icon" type="image/png" href="/Photo.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+    href="/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2" />
 
-  <link
-    rel="preload"
-    as="style"
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-    onload="this.onload=null;this.rel='stylesheet'"
-  >
-
-  <noscript>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-    >
-  </noscript>
-
+  <!-- Search engines and link previews read this file as it is, so the name, role
+       and description repeat what src/data/profile.js says: change both. -->
   <title>Bui The Trung | AI Engineer</title>
-  <meta name="description" content="Bui The Trung is an AI Engineer focused on NLP, LLM fine-tuning, reasoning research, RAG workflows, and practical machine learning systems." />
-  <meta name="keywords" content="Bui The Trung, AI Engineer, NLP Engineer, LLM Engineer, Machine Learning, Vietnam Japan University" />
+  <meta name="description" content="Bui The Trung, AI Engineer at FPT Software, builds LLM applications and keeps multi-agent systems running in production. Work, research, skills and CV." />
   <meta name="author" content="Bui The Trung" />
-
-  <meta name="theme-color" content="#030014" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#131518" />
+  <link rel="canonical" href="https://trungnef.github.io/" />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://trungnef.github.io/" />
   <meta property="og:title" content="Bui The Trung | AI Engineer" />
-  <meta property="og:description" content="AI Engineer focused on NLP, LLM fine-tuning, reasoning research, and practical machine learning systems." />
-  <meta property="og:image" content="https://trungnef.github.io/Meta.png" />
-
+  <meta property="og:description" content="AI Engineer at FPT Software. I build LLM applications and keep multi-agent systems running in production." />
+  <meta property="og:image" content="https://trungnef.github.io/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Bui The Trung, AI Engineer at FPT Software. Behind the name winds a dark ribbon of tiles with the words of the CV on them." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://trungnef.github.io/" />
-  <meta name="twitter:title" content="Bui The Trung | AI Engineer" />
-  <meta name="twitter:description" content="AI Engineer focused on NLP, LLM fine-tuning, reasoning research, and practical machine learning systems." />
-  <meta name="twitter:image" content="https://trungnef.github.io/Meta.png" />
-
-  <link rel="canonical" href="https://trungnef.github.io/" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Bui The Trung",
-    "url": "https://trungnef.github.io",
-    "image": "https://trungnef.github.io/Photo.jpg",
+    "url": "https://trungnef.github.io/",
+    "image": "https://trungnef.github.io/portrait.webp",
     "jobTitle": "AI Engineer",
-    "description": "AI Engineer focused on NLP, LLM fine-tuning, reasoning research, RAG workflows, and practical machine learning systems.",
+    "worksFor": { "@type": "Organization", "name": "FPT Software" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Vietnam Japan University, Vietnam National University, Hanoi" },
+    "description": "AI Engineer working on multi-agent systems, RAG, LLM fine-tuning, and reasoning in Vietnamese small language models.",
     "sameAs": [
       "https://www.linkedin.com/in/trune-nae-606128399/",
       "https://github.com/Trungnef"
     ]
   }
   </script>
+
+  <style>
+    html { background: #131518; color-scheme: dark; scrollbar-color: #4b5159 #131518; }
+    .plain {
+      visibility: hidden;
+      animation: plain 0s 3s forwards;
+      max-width: 34em;
+      margin: 0 auto;
+      padding: 16vh 24px;
+      font: 1.125rem/1.6 system-ui, sans-serif;
+      color: #f3f4f6;
+    }
+    .plain h1 { font-size: 2rem; font-weight: 600; }
+    .plain p { margin: 1em 0; }
+    .plain a { color: inherit; text-decoration: underline; }
+    @keyframes plain { to { visibility: visible; } }
+  </style>
 </head>
 
 <body>
-  <header style="display:none">
-    <h1>Bui The Trung</h1>
-    <p>
-      AI Engineer focused on NLP, LLM fine-tuning, reasoning research, RAG workflows, and practical machine learning systems.
-    </p>
-  </header>
-
-  <div id="root"></div>
+  <div id="root">
+    <!-- React replaces this. It only shows if the scripts have not started after
+         three seconds, so a visitor never ends up with a blank page. -->
+    <main class="plain">
+      <h1>Bui The Trung</h1>
+      <p>
+        AI Engineer at FPT Software. I build LLM applications and keep multi-agent systems
+        running in production.
+      </p>
+      <p><a href="https://github.com/Trungnef/Trungnef.github.io/raw/main/public/CV_Master.pdf">Download my CV</a></p>
+      <p>
+        <a href="mailto:trune.naee@gmail.com">trune.naee@gmail.com</a><br />
+        <a href="https://www.linkedin.com/in/trune-nae-606128399/">LinkedIn</a><br />
+        <a href="https://github.com/Trungnef">GitHub</a>
+      </p>
+    </main>
+  </div>
 
   <script type="module" src="/src/main.jsx"></script>
 </body>

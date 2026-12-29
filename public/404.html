@@ -4,11 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Redirecting...</title>
+  <style>
+    html { background: #131518; color-scheme: dark; }
+    body { max-width: 34em; margin: 0 auto; padding: 16vh 24px; font: 1.125rem/1.6 system-ui, sans-serif; color: #f3f4f6; }
+    a { color: inherit; }
+  </style>
   <script>
     const target = window.location.pathname + window.location.search + window.location.hash;
-    sessionStorage.setItem("spa-redirect", JSON.stringify(target));
+    try {
+      sessionStorage.setItem("spa-redirect", JSON.stringify(target));
+    } catch {
+      // Storage is blocked: this visitor gets the front page.
+    }
     window.location.replace("/");
   </script>
 </head>
-<body></body>
+<body>
+  <noscript>
+    <p>There is no page at this address. <a href="/">Go to the front page</a></p>
+  </noscript>
+</body>
 </html>

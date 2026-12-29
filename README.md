@@ -1,41 +1,51 @@
-# Portfolio V5
+# trungnef.github.io
 
-This repository contains the portfolio website for **Bui The Trung**.
+Personal website and CV of **Bui The Trung**, AI Engineer: https://trungnef.github.io/
 
-## Profile Summary
+## Updating the content
 
-- Name: Bui The Trung
-- Role: AI Engineer
-- Email: trune.naee@gmail.com
-- LinkedIn: https://www.linkedin.com/in/trune-nae-606128399/
-- GitHub: https://github.com/Trungnef
-- Portfolio Website: https://trungnef.github.io/
-## Project Notes
+Everything the website and the CV say lives in [`src/data/profile.js`](src/data/profile.js). The
+website shows the short texts (`intro`, `brief`, `tools`); the CV has the full ones.
 
-- The public profile content has been updated to match the attached CV.
-- Old owner information has been removed from the app and metadata.
-- Missing website/domain fields currently use placeholders so they can be updated later.
-- The CV file is available at `public/CV_Bui_The_Trung_UK.pdf`.
+1. Edit `src/data/profile.js`.
+2. Run `npm run cv` (needs Chrome or Edge). It rebuilds `public/CV_Master.pdf` and cuts the CV's
+   text into the tokens that the 3D layer shows (`src/scene/tokens.json`, `src/data/cv.json`).
+3. If the name, role, employer or `intro` changed, change `index.html` too: search engines and
+   link previews read the title and description from that file.
 
-## Current Sections
-
-- Home
-- About
-- Profile Highlights
-- Contact
-- Admin dashboard pages kept from the original project structure
-
-## Tech Stack
-
-- React
-- Vite
-- Tailwind CSS
-- Supabase
-- Material UI
-
-## Local Development
+## Running it
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:5173
+npm run build    # writes dist/
+npm run preview  # serves dist/
 ```
+
+Comments and the admin pages (`/login`, `/dashboard`) need Supabase. Copy `.env.example` to `.env`
+and fill it in; without it those parts stay off.
+
+## Publishing
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `dist/`.
+Comments and the admin pages work there only if the repository has the secrets `VITE_SUPABASE_URL`
+and `VITE_SUPABASE_ANON_KEY` (Settings → Secrets and variables → Actions).
+
+In the repository's settings, **Pages → Source must be "GitHub Actions"**. With "Deploy from a
+branch", GitHub also publishes the unbuilt source, and when that finishes last the site is blank.
+
+## How the page is built
+
+React and Vite. The 3D layer is plain WebGL2, without a library.
+
+- `src/Pages`, `src/components`: the content, in HTML. An element with `data-form="…"` is a room for
+  the 3D form of that name.
+- `src/scene/stage.js` runs the 3D layer: it sends the tiles to the room nearest to where people
+  read, and reacts to scrolling and the pointer. `forms.js` says where every tile goes in each form,
+  and `tiles.js` draws them.
+- Every tile is one token of the CV, cut with the tokenizer of GPT-4o.
+- The button at the end of the menu pauses all motion. Visitors whose system asks for reduced motion
+  start with it paused, and without WebGL the page is just its text.
+- On computers without a graphics card the browser draws the tiles with the processor. The layer then
+  draws 30 frames a second at a lower resolution. There, and on phones, it comes to rest after 40
+  seconds without input.

@@ -1,0 +1,1040 @@
+/* The public site: graphite, white light and one typeface in two widths.
+   Everything is scoped under .site, so the admin pages keep their own look. */
+
+.site {
+  --black: #0d0e10;
+  --coal: #131518;
+  --graphite: #23262a;
+  --steel: #3b4047;
+  --ash: #a9aeb6;
+  --white: #f3f4f6;
+  --gutter: clamp(20px, 5vw, 80px);
+  --screen: 100vh;
+
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden; /* for browsers that do not know the next line */
+  overflow-x: clip;
+  background: var(--coal);
+  color: var(--white);
+  font: 400 1.0625rem/1.6 "Mona Sans Variable", "Mona Sans fallback", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The height that is left on a phone while the browser shows its address bar. */
+@supports (height: 100svh) {
+  .site {
+    --screen: 100svh;
+  }
+}
+
+/* Keeps lines about where they will be while the typeface loads. */
+@font-face {
+  font-family: "Mona Sans fallback";
+  src: local("Arial");
+  size-adjust: 103%;
+}
+
+.site *,
+.site *::before,
+.site *::after {
+  font-family: inherit;
+}
+
+.site :where(h1, h2, h3, h4) {
+  font-stretch: 125%;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.site a {
+  color: inherit;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.site ::selection {
+  background: var(--white);
+  color: var(--black);
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), 1360px);
+  margin-inline: auto;
+}
+
+/* For screen readers only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The 3D layer lies above the walls and below everything there is to read. */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden; /* for browsers that do not know the next line */
+  overflow: clip;
+  pointer-events: none;
+}
+
+.scene canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+:where(.site) :is(.hero__text, .hero__note, .scenic__text, .section h2, .studies, .contact__text, .form, .comments, .footer__row, .room img) {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------------------------------------------------------------------- menu */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding-inline: max(var(--gutter), (100% - 1360px) / 2);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.nav a {
+  text-decoration: none;
+}
+
+/* What scrolls underneath fades out before it reaches the links. */
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(var(--coal) 62%, transparent);
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.nav[data-clear]:not([data-open])::before {
+  opacity: 0;
+}
+
+.nav__home {
+  margin-right: auto;
+  font-size: min(1rem, 5vw); /* one line, also with text at 200% */
+  white-space: nowrap;
+  font-stretch: 125%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: opacity 0.3s;
+}
+
+/* The hero already says it, much larger. */
+.nav[data-at="top"]:not([data-open]) .nav__home:not(:focus-visible) {
+  opacity: 0;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 0.6vw, 10px);
+}
+
+.nav__links a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--ash);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.nav__links a:hover,
+.nav__links a[aria-current] {
+  color: var(--white);
+}
+
+.site .nav__cv {
+  margin-left: 6px;
+  background: var(--graphite);
+  color: var(--white);
+}
+
+.site .nav__cv:hover {
+  background: var(--steel);
+}
+
+.nav__motion,
+.nav__toggle {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--ash);
+}
+
+.nav__motion {
+  order: 1;
+  width: 40px;
+}
+
+.nav__motion:hover,
+.nav__toggle:hover {
+  background: var(--graphite);
+  color: var(--white);
+}
+
+.nav__toggle {
+  display: none;
+  order: 2;
+  padding: 0 14px;
+  color: var(--white);
+}
+
+/* ------------------------------------------------------------------- buttons */
+
+.site .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--black);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.site .button:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.site .button:active {
+  transform: none;
+}
+
+.site .button:disabled {
+  background: var(--steel);
+  color: var(--ash);
+}
+
+.site .button--quiet {
+  background: var(--graphite);
+  color: var(--white);
+}
+
+.site .button--quiet:hover {
+  background: var(--steel);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ---------------------------------------------------------------------- hero */
+
+.hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: max(var(--screen), 560px);
+  background:
+    radial-gradient(70% 90% at 68% 8%, #33373d 0%, rgb(35 38 42 / 0.55) 45%, transparent 100%),
+    linear-gradient(transparent 70%, var(--coal));
+}
+
+.hero .room {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__text {
+  padding-block: 72px 24vh;
+}
+
+.site h1 {
+  margin-left: -0.05em;
+  font-size: max(min(21.5vw, 5.4rem), min(11.4vw, 12.5rem));
+  line-height: 0.92;
+  letter-spacing: -0.042em;
+  word-spacing: 0.07em;
+}
+
+.lead {
+  max-width: 46ch;
+  text-wrap: pretty;
+  margin-top: 1.1em;
+  color: var(--ash);
+  font-size: clamp(1.2rem, 1.65vw, 1.6rem);
+  line-height: 1.4;
+}
+
+.lead strong {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.hero .actions {
+  margin-top: 28px;
+}
+
+/* In the bend of the ribbon. What stands left of it stays there with enlarged text. */
+@media (min-width: 56.3em) {
+  .hero :is(.lead, .actions) {
+    max-width: min(46ch, 58vw - max(var(--gutter), (100vw - 1360px) / 2) - 24px);
+  }
+}
+
+.site .hero__note {
+  position: absolute;
+  top: 53%;
+  left: 58%;
+  max-width: min(25ch, 42vw - var(--gutter));
+  color: var(--ash);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ sections */
+
+.section {
+  --above: clamp(104px, 12vh, 150px);
+  --below: clamp(72px, 12vh, 150px);
+
+  position: relative;
+  padding-block: var(--above) var(--below);
+}
+
+.site h2 {
+  font-size: clamp(min(3rem, 17vw), 6.4vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.site h3 {
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+}
+
+.note {
+  color: var(--ash);
+}
+
+.period {
+  white-space: nowrap;
+}
+
+/* A text with a form beside it. */
+.scenic {
+  --room: min(0.84 * var(--screen), max(780px, 58vw));
+
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  column-gap: clamp(24px, 4vw, 72px);
+}
+
+.scenic .room {
+  position: relative;
+  height: var(--room);
+  /* Runs on to the edge of the screen. */
+  margin-right: calc(-1 * max(var(--gutter), (100vw - 1360px) / 2));
+}
+
+/* The light in a room is on while the tiles are there. */
+.scenic .room::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(74 80 89 / 0.42), rgb(74 80 89 / 0.13) 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.scenic .room[data-here]::before,
+.site[data-motion="off"] .room::before {
+  opacity: 1;
+}
+
+.scenic--tall {
+  --room: min(1.04 * var(--screen), max(900px, 62vw));
+}
+
+.project + .project {
+  --room: min(0.76 * var(--screen), max(700px, 52vw));
+}
+
+/* Rooms have air of their own, so they also take the space between two sections. */
+.scenic--tall .room {
+  margin-top: calc(-1 * var(--above));
+}
+
+:is(.project, .scenic--tall):last-child .room {
+  margin-bottom: calc(-1 * var(--below));
+}
+
+.project:nth-of-type(even),
+.scenic--turned {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.project:nth-of-type(even) .room,
+.scenic--turned .room {
+  order: -1;
+  margin-right: 0;
+  margin-left: calc(-1 * max(var(--gutter), (100vw - 1360px) / 2));
+}
+
+/* The first project follows its heading; the others stand beside the middle of their form. */
+@media (min-width: 56.26em) {
+  :root:not(.flat) h2 + .project .scenic__text {
+    align-self: start;
+    margin-top: 36px;
+  }
+}
+
+.job {
+  margin-bottom: clamp(28px, 5vh, 48px);
+}
+
+.job p {
+  margin-top: 4px;
+  color: var(--ash);
+}
+
+.site h4 {
+  font-size: clamp(min(2rem, 10.5vw), 3.5vw, 3.4rem);
+}
+
+.brief {
+  max-width: 30ch;
+  margin-top: 0.9em;
+  color: #d3d6db;
+  font-size: clamp(1.1875rem, 1.5vw, 1.4375rem);
+  line-height: 1.42;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.tools li {
+  padding: 4px 12px 5px;
+  border-radius: 7px;
+  background: var(--graphite);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.09);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* Words arrive one after another. */
+.site[data-motion="on"] .streamed:not([data-seen]) span {
+  opacity: 0;
+}
+
+.streamed span {
+  white-space: nowrap; /* no break after the hyphen of "test-first" */
+  transition: opacity 0.3s calc(var(--i) * 45ms);
+}
+
+/* ------------------------------------------------------------------ research */
+
+.paper {
+  margin-top: 1.4em;
+}
+
+.paper + .note {
+  margin-top: 10px;
+}
+
+.scenic__text > .button {
+  margin-top: 28px;
+}
+
+.studies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 32px clamp(24px, 4vw, 72px);
+  margin-top: clamp(40px, 8vh, 90px);
+}
+
+.studies h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.studies .note {
+  margin-top: 6px;
+}
+
+/* -------------------------------------------------------------------- skills */
+
+.skills {
+  display: grid;
+  gap: 4px;
+  margin: 36px 0 0 -18px;
+}
+
+.skills > div {
+  padding: 12px 18px;
+  border-radius: 12px;
+  transition: background-color 0.5s;
+}
+
+.skills > div[data-lit] {
+  background: rgb(255 255 255 / 0.07);
+}
+
+.skills dt {
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.skills dd {
+  margin-top: 2px;
+  color: var(--ash);
+  line-height: 1.45;
+  transition: color 0.5s;
+}
+
+.skills > div[data-lit] dd {
+  color: var(--white);
+}
+
+/* --------------------------------------------------------------------- about */
+
+#about h3 {
+  margin-top: 1.5em;
+}
+
+#about h3 + .note {
+  margin-top: 10px;
+}
+
+.site .room--portrait {
+  display: grid;
+  place-items: center;
+  align-self: start; /* so that it stays there when the list of awards opens */
+  margin: 3vh auto 0;
+  width: min(68%, 460px); /* the frame around it takes about a third more on every side */
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+
+.site .room--portrait::before {
+  content: none;
+}
+
+.room--portrait img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.06); /* in the colours of the page until pointed at */
+  transition: filter 0.6s;
+}
+
+.room--portrait img:hover {
+  filter: none;
+}
+
+.awards {
+  display: grid;
+  gap: 10px;
+  max-width: 34rem;
+  margin-top: 30px;
+}
+
+.awards > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.awards dt {
+  flex: 1 10rem;
+}
+
+.awards dd {
+  flex: none;
+  color: var(--ash);
+}
+
+.more {
+  margin-top: 18px;
+}
+
+.more summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--ash);
+}
+
+.more summary:hover {
+  color: var(--white);
+}
+
+.more .awards {
+  margin-top: 14px;
+}
+
+/* ------------------------------------------------------------------- contact */
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 0 clamp(32px, 6vw, 110px);
+}
+
+.contact h2,
+.contact .room,
+.comments {
+  grid-column: 1 / -1;
+}
+
+.room--hello {
+  height: clamp(190px, 27vw, 400px);
+  margin-block: 12px 36px;
+}
+
+.contact .brief {
+  margin-top: 0;
+}
+
+.links {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.links dt {
+  color: var(--ash);
+  font-size: 0.9375rem;
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-color: var(--steel);
+  text-underline-offset: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ash);
+  font-size: 0.9375rem;
+}
+
+.form :is(input, textarea) {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #6d737c;
+  border-radius: 10px;
+  background: rgb(13 14 16 / 0.82);
+  color: var(--white);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.form :is(input, textarea):focus {
+  outline: 2px solid var(--white);
+  outline-offset: 1px;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form .button {
+  justify-self: start;
+}
+
+.form__status {
+  min-height: 1.6em;
+}
+
+.footer {
+  padding-block: 28px 36px;
+  color: var(--ash);
+  font-size: 0.9375rem;
+}
+
+.footer__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+
+.footer a {
+  text-underline-offset: 0.25em;
+}
+
+/* ------------------------------------------------------------------ comments */
+
+.comments {
+  margin-top: clamp(56px, 9vh, 96px);
+}
+
+.comments__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px clamp(32px, 6vw, 110px);
+  margin-top: 24px;
+}
+
+.comments__list {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  max-height: 460px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.comment {
+  display: flex;
+  gap: 14px;
+}
+
+.comment img,
+.comment__initial {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.comment__initial {
+  display: grid;
+  place-items: center;
+  background: var(--steel);
+  font-weight: 600;
+}
+
+.comment__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.comment__head :is(span, time) {
+  color: var(--ash);
+}
+
+.comment__text {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ not found */
+
+.lost {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: var(--screen);
+  padding-inline: var(--gutter);
+}
+
+/* A 4 stands closer to the edge of its box than the B of the hero. */
+.lost h1 {
+  margin-left: 0;
+}
+
+.lost .button {
+  margin-top: 28px;
+}
+
+/* ------------------------------------------------------------ smaller screens
+   The limits are in em, so they also apply when someone has set larger text. */
+
+@media (max-width: 56.25em) {
+  .nav__toggle {
+    display: grid;
+  }
+
+  .nav[data-open] {
+    background: var(--black);
+  }
+
+  .nav__links {
+    position: absolute;
+    inset: 64px 0 auto;
+    display: none;
+    padding: 8px calc(var(--gutter) - 12px) 28px;
+    background: var(--black);
+    font-size: 1.375rem;
+    max-height: calc(100vh - 64px); /* for browsers that do not know the next line */
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .nav[data-open] .nav__links {
+    display: grid;
+    gap: 4px;
+  }
+
+  .site .nav__cv {
+    width: fit-content;
+    margin: 12px 0 0 12px;
+  }
+
+  .hero {
+    align-content: start;
+  }
+
+  .hero__text {
+    padding-block: 96px 0;
+  }
+
+  .site .hero__note {
+    position: relative;
+    inset: auto;
+    margin: 30px var(--gutter) 0;
+    max-width: 25ch;
+  }
+
+  .scenic,
+  .project:nth-of-type(even),
+  .scenic--turned,
+  .contact,
+  .comments__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenic,
+  .project + .project {
+    --room: min(92vw, 560px);
+  }
+
+  .scenic .room,
+  .project:nth-of-type(even) .room,
+  :is(.project, .scenic--tall):last-child .room {
+    order: 0;
+    margin: 0 calc(-1 * var(--gutter));
+  }
+
+  /* Room for the corridor around the picture. */
+  .site .scenic .room--portrait {
+    width: min(74%, 420px);
+    height: auto;
+    margin: min(27vw, 150px) auto 40px;
+  }
+
+  .project {
+    margin-top: 40px;
+  }
+
+  .skills {
+    margin-inline: -12px;
+  }
+
+  .skills > div {
+    padding-inline: 12px;
+  }
+
+  .form {
+    margin-top: 44px;
+  }
+}
+
+/* The ribbon passes where the note would be. */
+@media (max-width: 56.25em) and (max-height: 41.25em) {
+  .site .hero__note {
+    display: none;
+  }
+}
+
+/* A phone on its side. */
+@media (max-width: 56.25em) and (max-height: 30em) {
+  .nav[data-open] .nav__links {
+    grid-template-columns: 1fr 1fr;
+    font-size: 1.125rem;
+  }
+}
+
+/* Both buttons on one line. */
+@media (max-width: 24.3em) {
+  .hero .actions {
+    gap: 8px;
+  }
+
+  .site .hero .button {
+    padding-inline: clamp(12px, 8vw - 14px, 18px);
+  }
+}
+
+/* Text at 200% on a small phone. */
+@media (max-width: 15em) {
+  .period {
+    white-space: normal;
+  }
+}
+
+/* -------------------------------------------------------- without the 3D layer */
+
+.flat .site :is(.room:not(.room--portrait), .hero__note, .nav__motion) {
+  display: none;
+}
+
+.flat .site .scenic:not(:has(.room--portrait)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.flat .site .project {
+  margin-top: clamp(48px, 9vh, 88px);
+}
+
+.flat .site .contact h2 {
+  margin-bottom: 36px;
+}
+
+/* No clusters to light up along with the list. */
+.flat .site .skills > div {
+  background: none;
+}
+
+.flat .site .skills dd {
+  color: var(--ash);
+}
+
+/* -------------------------------------------------------------------- on paper */
+
+@media print {
+  html {
+    background: none;
+    color-scheme: light; /* the margins of the paper too */
+  }
+
+  .site {
+    --coal: #fff;
+    --ash: #4d535b;
+    --white: #0d0e10;
+
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .site :is(.nav, .scene, .room:not(.room--portrait), .hero__note, .actions, .button, .more summary, .form, .comments) {
+    display: none;
+  }
+
+  .site .streamed span {
+    opacity: 1 !important;
+  }
+
+  .site .hero {
+    min-height: 0;
+    background: none;
+  }
+
+  .site .hero__text,
+  .site .section {
+    padding-block: 0 1.6em;
+  }
+
+  .site .studies {
+    margin-top: 1.6em;
+  }
+
+  .site :where(h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  .site h1 {
+    font-size: 40pt;
+  }
+
+  .site h2 {
+    font-size: 24pt;
+    margin-bottom: 0.6em;
+  }
+
+  .site h4 {
+    font-size: 15pt;
+  }
+
+  .site .scenic,
+  .site .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site .project {
+    margin-top: 1.2em;
+    break-inside: avoid;
+  }
+
+  .site .brief {
+    max-width: none;
+    color: inherit;
+    font-size: 1em;
+  }
+
+  .site .job,
+  .site .tools {
+    margin-block: 0.7em;
+  }
+
+  .site .tools li {
+    padding: 0 0.8em 0 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ash);
+  }
+
+  .site .skills {
+    margin: 0;
+  }
+
+  .site .skills > div {
+    padding: 0.2em 0;
+    background: none;
+  }
+
+  .site .skills dd,
+  .site .skills > div[data-lit] dd {
+    color: var(--ash);
+  }
+
+  .site .scenic .room--portrait {
+    width: 40mm;
+    margin: 1em 0 0;
+  }
+}

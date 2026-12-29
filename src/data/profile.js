@@ -1,311 +1,303 @@
-export const PLACEHOLDER_WEBSITE = "https://trungnef.github.io/";
+// Everything the website and the CV say about Trung lives here.
+// After editing, run `npm run cv` to rebuild public/CV_Master.pdf from it.
+//
+// The CV prints the full `highlights` and `stack`. The website stays short: it
+// shows each project's `brief` and `tools` instead.
 
 export const PROFILE = {
   name: "Bui The Trung",
-  shortName: "Trung",
-  brandName: "Bui The Trung",
   jobTitle: "AI Engineer",
-  heroTitle: ["AI", "Engineer"],
-  typingWords: [
-    "LLM Applications and RAG Engineer",
-    "Document Intelligence Builder",
-    "Research-Driven AI Product Engineer",
-  ],
-  heroTechStack: ["Python", "PyTorch", "Hugging Face", "RAG", "n8n", "Azure"],
+  employer: "FPT Software",
+  location: "Cau Giay, Hanoi, Vietnam",
   email: "trune.naee@gmail.com",
   phoneDisplay: "(+84) 373 104 304",
   phoneHref: "tel:+84373104304",
   github: "https://github.com/Trungnef",
   linkedin: "https://www.linkedin.com/in/trune-nae-606128399/",
-  siteUrl: PLACEHOLDER_WEBSITE,
+  siteUrl: "https://trungnef.github.io",
   siteLabel: "trungnef.github.io",
   cvPath: "/CV_Master.pdf",
-  avatar: "/Photo.jpg",
-  ogImage: `${PLACEHOLDER_WEBSITE}/Meta.png`,
-  location: "Duong Quang Ham, Quan Hoa, Cau Giay, Hanoi, Vietnam",
+  cvFileName: "Bui_The_Trung_AI_Engineer_CV.pdf",
+  photo: "/portrait.webp",
+
+  // Hero sentence on the website.
+  intro: "I build LLM applications and keep multi-agent systems running in production.",
+
+  // Opening paragraph of the CV.
   summary:
-    "AI Engineer with hands-on experience building LLM applications, RAG systems, and document intelligence solutions. Strong in NLP, machine learning, fine-tuning, evaluation, and turning research ideas into practical products.",
-  about:
-    "Driven AI Engineer with hands-on experience across LLM fine-tuning, conversational AI, document QA, proposal generation workflows, and applied research. Comfortable working from experimentation to backend implementation and product-facing AI features while keeping the work grounded in measurable utility.",
-  quote: "Leveraging AI as a professional tool, not a replacement.",
-  seoDescription:
-    "Bui The Trung is an AI Engineer focused on LLM applications, RAG systems, document intelligence, fine-tuning, and practical AI product development.",
-  primaryLinkUrl: "https://github.com/Trungnef",
-  primaryLinkLabel: "github.com/Trungnef",
+    "AI Engineer working on multi-agent platforms, retrieval-augmented generation (RAG), and LLM fine-tuning. Currently stabilizing an enterprise no-code agent platform at FPT Software; previously built systems for document QA, consistency checking, and administrative text generation at Aimesoft. First author of a 2026 paper on test-time scaling for reasoning in Vietnamese small language models.",
 };
 
-export const PROFILE_STATS = [
+export const EXPERIENCE = [
   {
-    label: "GPA",
-    value: "3.61/4",
-    description: "Bachelor of Computer Science and Engineering",
+    company: "FPT Software",
+    role: "AI Engineer",
+    period: "Sep 2026 – Present",
+    projects: [
+      {
+        id: "agent-platform",
+        title: "Enterprise no-code AI agent platform",
+        context:
+          "LangGraph agent builder, deep-agent runtime with sub-agents, MCP connectors, and document-editing agents, served by FastAPI microservices on AWS EKS and Azure AKS. Team of four, focused on production stability.",
+        brief: "I trace production bugs, fix them test-first, and check that answer quality does not drop.",
+        tools: ["LangGraph", "MCP", "FastAPI", "Kubernetes", "Langfuse"],
+        highlights: [
+          "Triage, reproduce, and fix production bugs across the agent runtime, LLM and MCP integrations, document processing, backend services (PostgreSQL, Redis), and the React frontend.",
+          "Write a failing pytest regression test before every fix, attach reproduction evidence to each pull request, and review teammates’ PRs in a Git-flow workflow.",
+          "Trace root causes with Langfuse and OpenTelemetry, and run DeepEval agent evaluations to confirm that fixes do not lower answer quality.",
+          "Built an AI-assisted bug-fix workflow: coding agents (Claude Code, Codex) draft fixes for assigned issues and reviews of pull requests, with local pre-push gates before a human merges.",
+        ],
+        stack: [
+          "Python",
+          "FastAPI",
+          "LangGraph",
+          "deepagents",
+          "MCP",
+          "A2A",
+          "Azure OpenAI",
+          "Langfuse",
+          "OpenTelemetry",
+          "DeepEval",
+          "PostgreSQL",
+          "SQLAlchemy",
+          "Alembic",
+          "Redis",
+          "React",
+          "TypeScript",
+          "Docker",
+          "Kubernetes",
+          "GitHub Actions",
+        ],
+      },
+    ],
   },
   {
-    label: "IELTS",
-    value: "6.5",
-    description: "English certification listed in the CV",
+    company: "Aimesoft",
+    role: "AI Engineer",
+    location: "Hanoi",
+    period: "Dec 2025 – Sep 2026",
+    projects: [
+      {
+        id: "nttea",
+        title: "NTTEA",
+        subtitle: "Japanese administrative text generation",
+        brief: "Fine-tuned Tsuzumi-28B to write Japanese administrative documents.",
+        tools: ["LoRA", "PyTorch", "LlamaFactory"],
+        highlights: [
+          "Fine-tuned Tsuzumi-28B with LoRA on datasets derived from 120+ Japanese government regulations.",
+          "Built the data preparation and fine-tuning pipelines, plus rewriting and generation workflows that turn structured inputs into compliant administrative documents.",
+          "Supported model evaluation on the MT-Bench and JGLUE benchmarks.",
+        ],
+        stack: [
+          "Python",
+          "PyTorch",
+          "Hugging Face",
+          "LoRA",
+          "LlamaFactory",
+          "Tsuzumi-28B",
+          "Azure",
+          "Dify",
+        ],
+      },
+      {
+        id: "rakuyaku",
+        title: "Rakuyaku",
+        subtitle: "QC and consistency checking across PDFs",
+        brief: "A RAG system that checks consistency across sets of PDFs.",
+        tools: ["LlamaIndex", "Qdrant", "BM25"],
+        highlights: [
+          "Built the AI backend services that check consistency across multi-document PDF collections.",
+          "Implemented the RAG pipeline: PDF parsing, hybrid BM25 and vector retrieval, query fusion, and context filtering.",
+          "Integrated Qdrant vector storage, Redis caching, and LLM response generation for document QA and review workflows.",
+        ],
+        stack: [
+          "Python",
+          "FastAPI",
+          "LlamaIndex",
+          "LlamaParse",
+          "Azure OpenAI",
+          "Qdrant",
+          "Redis",
+          "BM25",
+          "Docker",
+        ],
+      },
+      {
+        id: "qa-assist",
+        title: "QA Assist",
+        subtitle: "Multi-turn question answering over documents",
+        brief: "Answers questions about documents over many turns.",
+        tools: ["Gemini API", "FastAPI"],
+        highlights: [
+          "Developed the LLM orchestration service behind document-based, multi-turn question answering.",
+          "Implemented document reference management, file caching, and chat-history formatting so context carries across conversations.",
+          "Reused valid AI file references instead of uploading again, and moved long-running upload and API operations to asynchronous processing.",
+        ],
+        stack: ["Python", "FastAPI", "Gemini API", "GenAI File API", "Amazon S3"],
+      },
+      {
+        id: "linebot",
+        title: "Linebot Meisei",
+        subtitle: "Ordering bot in a LINE Mini App",
+        brief: "An agent that takes product orders inside a LINE Mini App.",
+        tools: ["LangChain", "LINE Messaging API"],
+        highlights: [
+          "Built LangChain agents with tool calling for product inquiries and order placement.",
+          "Developed backend services and product features for the ordering bot, which is integrated with a LINE Mini App.",
+        ],
+        stack: [
+          "Python",
+          "FastAPI",
+          "LangChain",
+          "LINE Messaging API",
+          "LINE Mini App",
+          "Docker",
+        ],
+      },
+      {
+        id: "aimedoc",
+        title: "AimeDoc",
+        subtitle: "Proposal generation",
+        siteOnly: true, // left out of the PDF, as in the previous CV
+        brief: "Turns requirement documents into proposal decks.",
+        tools: [],
+        highlights: [
+          "Contributed to an internal product that turns requirement documents, specifications, and reference materials into PowerPoint proposal decks.",
+        ],
+        stack: [],
+      },
+    ],
+  },
+];
+
+// The website shows short names; the CV spells these out for keyword search.
+export const CV_LABELS = {
+  LoRA: "LoRA (PEFT)",
+  "Hugging Face": "Hugging Face Transformers",
+  BM25: "BM25/vector hybrid search",
+  "Gemini API": "Google Gemini API",
+  Kubernetes: "Kubernetes (EKS, AKS)",
+};
+
+export const PUBLICATION = {
+  title:
+    "Bridging the Reasoning Gap in Vietnamese with Small Language Models via Test-Time Scaling",
+  authors: ["Bui The Trung", "Do Minh Duc", "Nguyen Van Vinh", "Bui Nguyen Quoc Trinh"],
+  venue: "STDJ",
+  year: "2026",
+  arxivId: "2604.17794",
+  url: "https://arxiv.org/abs/2604.17794",
+  brief: "Fine-tuning a 1.7B-parameter model raised its explanation quality by 77%.",
+  highlights: [
+    "Built Vi-S1K, a reasoning dataset for training, and Vi-Elementary-Bench, a benchmark for Vietnamese elementary mathematics.",
+    "Supervised fine-tuning raised explanation quality by 77% on a 1.7B-parameter model.",
+    "Found that chain-of-thought with self-consistency works better than ReAct prompting at this model size.",
+  ],
+};
+
+export const RESEARCH = [
+  {
+    title: "Chain-of-thought techniques in large language models",
+    organization: "Vietnam Japan University",
+    period: "Feb 2025 – Jun 2025",
+    highlights: [
+      "Compared zero-shot, few-shot, CoT, self-consistency, and ReAct prompting on Vietnamese reasoning problems, using local and hosted LLMs.",
+      "Measured accuracy and inference performance to weigh reasoning quality against cost and latency.",
+    ],
   },
   {
-    label: "Publication",
-    value: "STDJ",
-    description: "2026 publication on Vietnamese SLM reasoning",
+    title: "Vietnamese language model on the Mamba-2 hybrid architecture",
+    organization: "Vietnam Japan University",
+    period: "Jul 2024 – Nov 2024",
+    highlights: [
+      "Developed a Vietnamese language model on the Mamba hybrid architecture, extending Falcon Mamba 7B for Vietnamese vocabulary and syntax.",
+      "Evaluated long-context performance and presented the findings at academic and professional forums.",
+    ],
+  },
+];
+
+export const SKILLS = [
+  {
+    title: "Agents and LLM apps",
+    items: [
+      "LangGraph",
+      "deepagents",
+      "LangChain",
+      "MCP",
+      "A2A",
+      "Azure OpenAI",
+      "Gemini API",
+      "Dify",
+    ],
+    cvItems: ["Multi-agent systems", "tool calling", "prompt engineering"],
+  },
+  {
+    title: "Fine-tuning and NLP",
+    items: ["LoRA", "PyTorch", "Hugging Face", "LlamaFactory"],
+    cvItems: ["Machine learning", "deep learning", "NLP"],
+  },
+  {
+    title: "Retrieval and data",
+    items: ["RAG", "LlamaIndex", "LlamaParse", "Qdrant", "BM25", "PostgreSQL", "Redis"],
+    cvItems: ["Semantic search", "document QA"],
+  },
+  {
+    title: "Evaluation and tracing",
+    items: ["DeepEval", "Langfuse", "OpenTelemetry", "pytest"],
+  },
+  {
+    title: "Programming and backend",
+    items: ["Python", "TypeScript", "FastAPI", "SQLAlchemy", "Alembic", "React"],
+  },
+  {
+    title: "Cloud and delivery",
+    items: ["Docker", "Kubernetes", "GitHub Actions", "Git", "AWS", "Azure", "GCP"],
   },
 ];
 
 export const EDUCATION = {
-  period: "2021 - 2025",
-  institution:
-    "Vietnam Japan University (VJU) - Vietnam National University, Hanoi",
+  institution: "Vietnam Japan University (VJU), Vietnam National University, Hanoi",
   degree: "Bachelor of Computer Science and Engineering",
+  period: "2021 – 2025",
   gpa: "3.61/4",
   coursework: [
     "Algorithms for Data Science",
     "Natural Language Processing",
-    "Machine Learning and Deep Learning",
+    "Machine Learning",
+    "Deep Learning",
     "Statistical Methods for Data Analysis",
   ],
 };
 
-export const EXPERIENCE_ITEMS = [
+// The website lists those marked `first` and folds the rest away.
+export const HONORS = [
+  { title: "Academic Encouragement Scholarship, VJU", period: "2021 – 2025", first: true },
+  { title: "10th Youth Global Leadership Program, Seoul, Korea", period: "2024", first: true },
   {
-    role: "AI Engineer",
-    company: "Aimesoft Company",
-    location: "Hanoi, Vietnam",
-    period: "December 2025 - Present",
-    project: "NTTEA - Japanese Administrative Text Generation",
-    highlights: [
-      "Built data preparation and fine-tuning workflows for Japanese administrative writing based on approximately 120 official rules.",
-      "Fine-tuned Tsuzumi-28B to generate compliant administrative documents from bullet-point inputs and rewrite informal text into formal administrative style.",
-      "Supported model evaluation using MT-Bench and JGLUE benchmarks.",
-    ],
+    title: "Certificate of Commendation, Youth Union of Vietnam National University / VJU",
+    period: "2024",
   },
   {
-    role: "AI Engineer",
-    company: "Aimesoft Company",
-    location: "Hanoi, Vietnam",
-    period: "December 2025 - Present",
-    project: "Linebot Meisei - LINE Mini App Ordering Bot",
-    highlights: [
-      "Developed backend and product features for a LINE-based ordering bot integrated with a mini-app workflow.",
-      "Contributed to conversational flow design, order handling logic, and AI-assisted user interaction for product ordering.",
-      "Worked on product-facing chatbot behavior that supported smoother order capture and response flow.",
-    ],
-  },
-  {
-    role: "AI Engineer",
-    company: "Aimesoft Company",
-    location: "Hanoi, Vietnam",
-    period: "December 2025 - Present",
-    project: "Rakuyaku - QC Check / Consistency Check Tool",
-    highlights: [
-      "Built AI backend services for document consistency checking across one or more PDF files.",
-      "Applied RAG to enable semantic retrieval and automated question answering over complex PDF documents.",
-      "Designed backend logic supporting consistency verification workflows for document quality control.",
-    ],
-  },
-  {
-    role: "AI Engineer",
-    company: "Aimesoft Company",
-    location: "Hanoi, Vietnam",
-    period: "December 2025 - Present",
-    project: "RAG (QA Assist)",
-    highlights: [
-      "Developed a RAG-based QA assistant service that manages documents, chat history, and conversational context for grounded question answering.",
-      "Implemented context orchestration for a generative AI API-based system and improved retrieval flow for more relevant responses.",
-      "Focused on backend service behavior for multi-document question answering and context-aware response generation.",
-    ],
-  },
-  {
-    role: "AI Engineer",
-    company: "Aimesoft Company",
-    location: "Hanoi, Vietnam",
-    period: "December 2025 - Present",
-    project: "AimeDoc - Proposal Generation System",
-    highlights: [
-      "Contributed to an internal product that generates PowerPoint proposal decks from requirement documents, specifications, and reference materials.",
-      "Supported document ingestion, content structuring, and generation workflows to reduce manual proposal drafting effort.",
-      "Worked on turning scattered requirement inputs into more structured proposal-generation pipelines.",
-    ],
-  },
-  {
-    role: "AI Engineer",
-    company: "DataCom Corp",
-    location: "Japan",
-    period: "March 2025 - May 2025",
-    project: "Retail Manufacturer Matching Platform",
-    highlights: [
-      "Contributed to an AI-powered platform connecting manufacturers, brands, and retailers in the CPG industry.",
-      "Applied machine learning methods for real-time analysis and market insights.",
-      "Implemented predictive analytics features to support faster, data-informed decisions.",
-    ],
-  },
-];
-
-export const RESEARCH_ITEMS = [
-  {
-    type: "Student Research",
     title:
-      "Research on the Chain of Thought technique in Large Language Models",
-    organization: "Vietnam Japan University",
-    location: "Hanoi, Vietnam",
-    period: "February 2025 - June 2025",
-    highlights: [
-      "Compared zero-shot, few-shot, Chain of Thought, self-consistency, and ReAct prompting using local LLMs such as LLaMA, Qwen, and Gemini.",
-      "Implemented evaluation metrics with the Groq platform to analyze reasoning performance on traditional Vietnamese problems.",
-      "Showed how prompting strategies change the practical problem-solving ability of AI models.",
-    ],
+      "Encouragement Award, Path of Light VII, contest on Marxism-Leninism, Ho Chi Minh Thought, and Party History",
+    period: "2024",
+    siteOnly: true, // left out of the PDF, as in the previous CV
   },
+  { title: "Outstanding Young Face of VJU", period: "2023", first: true },
+  { title: "Toshiba Scholarship", period: "2023", first: true },
   {
-    type: "Student Research",
     title:
-      "Training a high-performance Vietnamese language model based on the Mamba-2-hybrid architecture",
-    organization: "Vietnam Japan University",
-    location: "Hanoi, Vietnam",
-    period: "July 2024 - November 2024",
-    highlights: [
-      "Developed a Vietnamese language model using a Mamba-hybrid architecture.",
-      "Extended Falcon Mamba 7B to improve Vietnamese vocabulary coverage and syntactic understanding.",
-      "Evaluated long-context performance and presented findings in academic and professional forums.",
-    ],
-  },
-];
-
-export const PUBLICATIONS = [
-  {
-    year: "2026",
-    venue: "STDJ",
-    title:
-      "Bridging the Reasoning Gap in Vietnamese with Small Language Models via Test-Time Scaling",
-    authors:
-      "Bui The Trung, Do Minh Duc, Nguyen Van Vinh, Bui Nguyen Quoc Trinh",
-    highlights: [
-      "Studied reasoning limitations of Vietnamese small language models and applied test-time scaling techniques.",
-      "Built Vi-S1K for training and Vi-Elementary-Bench for evaluation in Vietnamese mathematical reasoning.",
-      "Showed that supervised fine-tuning improved explanation quality by 77% on a 1.7B-parameter model.",
-    ],
-  },
-];
-
-export const HONORS_AND_AWARDS = [
-  {
-    title: "BIDV Scholarship",
-    issuer: "BIDV",
-    period: "2021",
-  },
-  {
-    title: "Toshiba Scholarship",
-    issuer: "Toshiba",
+      "Second Place, Law Propagation Contest “Gender Equality Through the Lens of Students”",
     period: "2023",
   },
-  {
-    title: "Outstanding Young Face of VJU",
-    issuer: "Vietnam Japan University",
-    period: "2023",
-  },
-  {
-    title: "Encouraging Studying Scholarship",
-    issuer: "Vietnam Japan University",
-    period: "2021 - 2025",
-  },
-  {
-    title: "10th Youth Global Leadership Program",
-    issuer: "Seoul, Korea",
-    period: "November 2024 - December 2024",
-  },
-  {
-    title: "Certificate of Commendation",
-    issuer: "Youth Union of National University of Vietnam - VJU",
-    period: "August 2024 - September 2024",
-  },
-  {
-    title: "Encouragement Award - Path of Light VII",
-    issuer:
-      "Contest on Marxism-Leninism, Ho Chi Minh Thought, and Party History",
-    period: "April 2024",
-  },
-  {
-    title: "Second Place - 2023 Law Propagation Contest",
-    issuer: "School of Law, National University of Vietnam, Hanoi",
-    period: "December 2023",
-  },
+  { title: "BIDV Scholarship", period: "2021" },
 ];
 
-export const CERTIFICATIONS = [
-  {
-    title: "IELTS 6.5",
-    issuer: "IELTS",
-    period: "2025",
-  },
-];
-
-export const SKILL_CATEGORIES = [
-  {
-    title: "Programming & AI",
-    subtitle: "Core technical foundation",
-    items: [
-      "Python for AI prototyping, backend logic, and experimentation.",
-      "Machine Learning and Deep Learning for practical product and research workflows.",
-      "Natural Language Processing, LLM fine-tuning, prompt engineering, and RAG.",
-    ],
-  },
-  {
-    title: "Frameworks & Libraries",
-    subtitle: "Primary model and workflow stack",
-    items: [
-      "PyTorch for model training and experimentation.",
-      "Hugging Face ecosystem for fine-tuning and evaluation pipelines.",
-      "n8n and Dify for building and orchestrating LLM workflows.",
-    ],
-  },
-  {
-    title: "Tools & Platforms",
-    subtitle: "Delivery and experimentation tools",
-    items: [
-      "Git for version control and collaboration.",
-      "Docker for packaging and deployment workflows.",
-      "Jupyter Notebook, Azure, and AWS for experimentation and cloud-based work.",
-    ],
-  },
-  {
-    title: "Evaluation & Data",
-    subtitle: "Measurement and retrieval-oriented work",
-    items: [
-      "Model evaluation, benchmark-oriented analysis, and experiment workflows.",
-      "Semantic search and document question answering over complex files.",
-      "Data analysis for retrieval quality, reasoning behavior, and system usefulness.",
-    ],
-  },
-];
+export const CERTIFICATIONS = [{ title: "IELTS 6.5", period: "2025" }];
 
 export const SOCIAL_LINKS = [
-  {
-    name: "LinkedIn",
-    label: "Professional profile",
-    value: "trune-nae-606128399",
-    url: PROFILE.linkedin,
-  },
-  {
-    name: "GitHub",
-    label: "Code and repositories",
-    value: "Trungnef",
-    url: PROFILE.github,
-  },
-  {
-    name: "Email",
-    label: "Direct contact",
-    value: PROFILE.email,
-    url: `mailto:${PROFILE.email}`,
-  },
-  {
-    name: "Phone",
-    label: "Direct phone line",
-    value: PROFILE.phoneDisplay,
-    url: PROFILE.phoneHref,
-  },
-  {
-    name: "Portfolio Website",
-    label: "website",
-    value: PROFILE.siteLabel,
-    url: PROFILE.siteUrl,
-  },
+  { name: "Email", value: PROFILE.email, url: `mailto:${PROFILE.email}` },
+  { name: "Phone", value: PROFILE.phoneDisplay, url: PROFILE.phoneHref },
+  { name: "LinkedIn", value: "trune-nae-606128399", url: PROFILE.linkedin },
+  { name: "GitHub", value: "Trungnef", url: PROFILE.github },
 ];

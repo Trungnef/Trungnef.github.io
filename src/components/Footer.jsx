@@ -1,25 +1,18 @@
-const Footer = () => {
-  const currentYear = new Date().getFullYear();
+import { PROFILE } from "../data/profile";
 
+export default function Footer() {
   return (
-    <footer>
-      <center>
-        <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
-        <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
-          Copyright {currentYear}{" "}
-          <a
-            href="https://github.com/Trungnef"
-            className="hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Bui The Trung
+    <footer className="footer">
+      <div className="wrap footer__row">
+        <p>
+          © {new Date().getFullYear()} {PROFILE.name}
+        </p>
+        <p>
+          <a href={`${PROFILE.github}/Trungnef.github.io`} target="_blank" rel="noopener noreferrer">
+            Source of this page
           </a>
-          . All rights reserved.
-        </span>
-      </center>
+        </p>
+      </div>
     </footer>
   );
-};
-
-export default Footer;
+}

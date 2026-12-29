@@ -1,9 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
+import { hasSupabaseEnv, supabaseKey, supabaseUrl } from './supabaseEnv';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
-
-export const hasSupabaseEnv = Boolean(supabaseUrl && supabaseKey);
+export { hasSupabaseEnv };
 
 if (!hasSupabaseEnv) {
   console.warn(
