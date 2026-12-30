@@ -280,6 +280,52 @@
   word-spacing: 0.07em;
 }
 
+/* The large titles are slabs like the tiles. The 3D layer leans them as the reader
+   looks around (--lean-x and --lean-y, from -1 to 1). */
+.site :is(h1, h2) {
+  --x: calc(var(--lean-x, 0.3) * 0.0066em);
+  --y: calc(var(--lean-y, 0.4) * 0.0066em);
+
+  text-shadow:
+    var(--x) var(--y) #7d828a,
+    calc(2 * var(--x)) calc(2 * var(--y)) #6b7077,
+    calc(3 * var(--x)) calc(3 * var(--y)) #5a5e65,
+    calc(4 * var(--x)) calc(4 * var(--y)) #494d53,
+    calc(5 * var(--x)) calc(5 * var(--y)) #393c42,
+    calc(6 * var(--x)) calc(6 * var(--y)) #2a2d31;
+}
+
+/* Titles stand up from the page as it scrolls, like those in a pop-up book, and the
+   first one lies down again. Browsers without scroll timelines leave them standing. */
+@supports (animation-timeline: view()) {
+  .site[data-motion="on"] .section h2 {
+    transform-origin: 0 100%;
+    animation: stand linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+
+  .site[data-motion="on"] .hero__text {
+    transform-origin: 50% 100%;
+    animation: lie linear both;
+    animation-timeline: scroll();
+    animation-range: 12vh 92vh;
+  }
+}
+
+@keyframes stand {
+  from {
+    transform: perspective(900px) rotateX(86deg);
+  }
+}
+
+@keyframes lie {
+  to {
+    transform: perspective(1100px) rotateX(64deg);
+    opacity: 0;
+  }
+}
+
 .lead {
   max-width: 46ch;
   text-wrap: pretty;
@@ -356,6 +402,8 @@
 .scenic .room {
   position: relative;
   height: var(--room);
+  touch-action: pan-y; /* across, a finger turns what is in it */
+  cursor: grab;
   /* Runs on to the edge of the screen. */
   margin-right: calc(-1 * max(var(--gutter), (100vw - 1360px) / 2));
 }
@@ -379,41 +427,235 @@
   --room: min(1.04 * var(--screen), max(900px, 62vw));
 }
 
-.project + .project {
-  --room: min(0.76 * var(--screen), max(700px, 52vw));
-}
-
 /* Rooms have air of their own, so they also take the space between two sections. */
 .scenic--tall .room {
   margin-top: calc(-1 * var(--above));
 }
 
-:is(.project, .scenic--tall):last-child .room {
+.scenic--tall:last-child .room {
   margin-bottom: calc(-1 * var(--below));
 }
 
-.project:nth-of-type(even),
 .scenic--turned {
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 }
 
-.project:nth-of-type(even) .room,
 .scenic--turned .room {
   order: -1;
   margin-right: 0;
   margin-left: calc(-1 * max(var(--gutter), (100vw - 1360px) / 2));
 }
 
-/* The first project follows its heading; the others stand beside the middle of their form. */
-@media (min-width: 56.26em) {
-  :root:not(.flat) h2 + .project .scenic__text {
-    align-self: start;
-    margin-top: 36px;
+/* ------------------------------------------------------------------ projects
+   Folded, a project is a few lines beside its closed model. Opened, the model stands up
+   in a room as high as the screen, and the steps it acts out unfold below those lines. */
+
+.project {
+  --unfold: 0.85s cubic-bezier(0.3, 0.9, 0.25, 1);
+  --room: clamp(290px, 23vw, 380px);
+
+  grid-template:
+    "head room" auto
+    "more room" auto
+    "tools room" 1fr / minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  margin-top: clamp(8px, 2vh, 28px);
+}
+
+.project[data-open] {
+  --room: min(0.86 * var(--screen), max(760px, 56vw));
+}
+
+.project__head {
+  grid-area: head;
+  padding-top: clamp(24px, 5vh, 56px);
+}
+
+.project .room {
+  grid-area: room;
+}
+
+.project:not([data-open]) .room {
+  cursor: pointer;
+}
+
+.site .room[data-held] {
+  cursor: grabbing;
+}
+
+/* Until somebody has tried it. */
+.room__hint {
+  position: absolute;
+  top: 14px;
+  right: var(--gutter);
+  z-index: 2;
+  color: var(--ash);
+  font-size: 0.9375rem;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.project[data-open] .room[data-here] .room__hint {
+  animation: hint 6s 1.4s;
+}
+
+:root[data-turned] .site .room__hint {
+  animation: none;
+}
+
+@keyframes hint {
+  12%,
+  85% {
+    opacity: 1;
   }
 }
 
+.site[data-motion="on"] .project .room {
+  transition: height var(--unfold), margin-top var(--unfold);
+}
+
+/* There is nothing on the right of the heading, so the first model stands up beside it. */
+.site h2 + .project[data-open] .room {
+  margin-top: calc(-1 * clamp(56px, 11vw, 176px));
+}
+
+.project__more {
+  grid-area: more;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+
+.project__more > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.project[data-open] .project__more {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.site[data-motion="on"] .project__more {
+  transition: grid-template-rows var(--unfold), visibility 0.85s;
+}
+
+/* The control is a tile too: it stands up from the page and goes down when pressed. */
+.fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  margin-top: 26px;
+  padding: 0 16px 0 20px;
+  border-radius: 10px;
+  background: linear-gradient(#353a41, #292d32);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.16), 0 4px #16181b, 0 12px 22px -8px #000;
+  font-weight: 600;
+  transition: transform 0.16s, box-shadow 0.16s, background-color 0.2s;
+}
+
+.fold:hover {
+  background: linear-gradient(#434951, #33383e);
+}
+
+.fold:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.1), 0 1px #16181b, 0 3px 8px -2px #000;
+}
+
+.fold svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.fold[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.steps {
+  display: grid;
+  gap: 2px;
+  max-width: 540px;
+  margin: 26px 0 0;
+}
+
+.steps button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  padding: 11px 16px 12px 22px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background-color 0.4s;
+}
+
+.steps button:hover {
+  background: rgb(255 255 255 / 0.045);
+}
+
+.steps strong {
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.steps span {
+  color: var(--ash);
+  line-height: 1.45;
+  transition: color 0.4s;
+}
+
+/* The line beside a step fills while the model acts it out. */
+.steps button::before,
+.steps i {
+  content: "";
+  position: absolute;
+  inset: 12px auto 12px 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--graphite);
+}
+
+.steps i {
+  background: var(--white);
+  transform-origin: top;
+  animation: fill linear both;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.steps [aria-current] {
+  background: rgb(255 255 255 / 0.07);
+}
+
+.steps [aria-current] span {
+  color: var(--white);
+}
+
+/* With motion off nothing runs: the line only says which step the picture shows. */
+.site[data-motion="off"] .steps [aria-current]::before {
+  background: var(--white);
+}
+
+.project .tools {
+  grid-area: tools;
+  margin: 22px 0 6px;
+}
+
 .job {
-  margin-bottom: clamp(28px, 5vh, 48px);
+  margin-bottom: clamp(22px, 3.6vh, 40px);
 }
 
 .job p {
@@ -422,11 +664,11 @@
 }
 
 .site h4 {
-  font-size: clamp(min(2rem, 10.5vw), 3.5vw, 3.4rem);
+  font-size: clamp(min(2rem, 10.5vw), 3.3vw, 3.2rem);
 }
 
 .brief {
-  max-width: 30ch;
+  max-width: 34ch;
   margin-top: 0.9em;
   color: #d3d6db;
   font-size: clamp(1.1875rem, 1.5vw, 1.4375rem);
@@ -536,6 +778,7 @@
 }
 
 .site .room--portrait {
+  cursor: auto;
   display: grid;
   place-items: center;
   align-self: start; /* so that it stays there when the list of awards opens */
@@ -832,23 +1075,48 @@
   }
 
   .scenic,
-  .project:nth-of-type(even),
   .scenic--turned,
   .contact,
   .comments__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .scenic,
-  .project + .project {
+  .scenic {
     --room: min(92vw, 560px);
   }
 
   .scenic .room,
-  .project:nth-of-type(even) .room,
-  :is(.project, .scenic--tall):last-child .room {
+  .scenic--tall:last-child .room {
     order: 0;
     margin: 0 calc(-1 * var(--gutter));
+  }
+
+  .site .project {
+    --room: clamp(170px, 50vw, 300px);
+
+    grid-template: "head" "room" "more" "tools" / minmax(0, 1fr);
+  }
+
+  .site .project[data-open] {
+    --room: min(84vw, 600px);
+  }
+
+  .site h2 + .project[data-open] .room {
+    margin-top: 0;
+  }
+
+  .room__hint {
+    top: 2px;
+  }
+
+  .steps {
+    max-width: none;
+    margin: 8px 0 0 -5px;
+  }
+
+  .steps button {
+    grid-template-columns: 5.9rem minmax(0, 1fr);
+    padding-right: 10px;
   }
 
   /* Room for the corridor around the picture. */
@@ -859,7 +1127,11 @@
   }
 
   .project {
-    margin-top: 40px;
+    margin-top: 28px;
+  }
+
+  .project__head {
+    padding-top: 16px;
   }
 
   .skills {
@@ -926,6 +1198,20 @@
   margin-bottom: 36px;
 }
 
+/* No model acts the steps out, so none of them is the current one. */
+.flat .site .steps [aria-current],
+.flat .site .steps button:hover {
+  background: none;
+}
+
+.flat .site .steps span {
+  color: var(--ash);
+}
+
+.flat .site .steps i {
+  display: none;
+}
+
 /* No clusters to light up along with the list. */
 .flat .site .skills > div {
   background: none;
@@ -952,12 +1238,18 @@
     line-height: 1.45;
   }
 
-  .site :is(.nav, .scene, .room:not(.room--portrait), .hero__note, .actions, .button, .more summary, .form, .comments) {
+  .site :is(.nav, .scene, .room:not(.room--portrait), .hero__note, .actions, .button, .fold, .steps i, .more summary, .form, .comments) {
     display: none;
   }
 
   .site .streamed span {
     opacity: 1 !important;
+  }
+
+  /* Titles that follow the scroll position would lie flat. */
+  .site[data-motion] :is(.hero__text, h1, h2) {
+    animation: none;
+    text-shadow: none;
   }
 
   .site .hero {
@@ -997,8 +1289,38 @@
   }
 
   .site .project {
+    display: block;
     margin-top: 1.2em;
     break-inside: avoid;
+  }
+
+  .site .project__head {
+    padding: 0;
+  }
+
+  .site .project__more {
+    display: block;
+    visibility: visible;
+  }
+
+  .site .steps {
+    gap: 0;
+    margin: 0.7em 0;
+  }
+
+  .site .steps button,
+  .site .steps [aria-current] {
+    padding: 0.15em 0;
+    background: none;
+  }
+
+  .site .steps strong {
+    display: inline;
+    font-size: 1em;
+  }
+
+  .site .steps [aria-current] span {
+    color: var(--ash);
   }
 
   .site .brief {

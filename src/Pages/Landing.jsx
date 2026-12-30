@@ -41,7 +41,7 @@ export default function Landing() {
       <Scene motion={motion} />
       <main>
         <Home />
-        <Portofolio />
+        <Portofolio motion={motion} />
         <Research />
         <Skills motion={motion} />
         <About />

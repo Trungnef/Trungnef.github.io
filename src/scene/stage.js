@@ -5,7 +5,12 @@
 // and the room nearest to where people read gets the tiles. The canvas lies behind
 // the text. It scrolls with the page and is moved back under the viewport on every
 // frame, so a form stays in its room even when the browser scrolls first.
-import { TILE, createForms, createTile, noise } from "./forms";
+//
+// Projects are close to each other, so several of them can be on the screen. Where the
+// tiles are not, a dim copy of the form waits for them.
+import { createForms } from "./forms";
+import { TILE, createTile, noise, smooth, view as turned } from "./kit";
+import { MOST_BEAMS } from "./light";
 import { EYE, STRIDE, createTiles, isSoftware } from "./tiles";
 
 const FOCUS = 0.56; // where people read, as a share of the viewport from its top
@@ -16,6 +21,9 @@ const NEAR = 60; // nearest and furthest that is drawn
 const FAR = 5200;
 const WIDEST = 1700; // on wider screens the whole scene grows instead of the view
 const STILL_AT = 21; // the moment in the life of every form that still pictures show
+const DIM = 0.66; // how far a form fades into the dark while the tiles are elsewhere
+const SWING = 0.62; // how far a form turns on its way up the screen, in radians
+const NOD = 0.2; // and how far it tips over
 
 const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
 const wrapped = (value, size) => ((value % size) + size) % size;
@@ -52,7 +60,8 @@ export async function createStage(host, onError) {
 
   const page = document.documentElement;
   const canvas = document.createElement("canvas");
-  const tiles = createTiles(canvas, { software, extra: software ? 110 : 190 });
+  const copies = software ? 3 : 5; // of the CV, for forms the tiles are not in; a high screen shows many
+  const tiles = createTiles(canvas, { software, extra: software ? 110 : 190, copies });
   if (!tiles) return null;
   host.append(canvas);
 
@@ -63,8 +72,18 @@ export async function createStage(host, onError) {
     form: forms[element.dataset.form],
     x: 0,
     y: 0,
+    wide: 1,
+    tall: 1,
     scale: 1,
+    spin: 0, // how far the reader has turned it,
+    nod: 0, // tipped it over
+    whirl: 0, // and how fast it still turns
+    left: new Float64Array(own).fill(-9), // when each tile left
   }));
+
+  // The large titles are slabs as well; the page draws them, so it has to know from
+  // which side they are seen.
+  const titles = [...document.querySelectorAll("main :is(h1, h2)")].map((element) => ({ element, x: 0, y: 0, lean: [9, 9] }));
 
   /* --------------------------------------------------------------------- layout */
 
@@ -106,16 +125,33 @@ export async function createStage(host, onError) {
       room.middle = -((block.top + block.height / 2) / unit + scroll);
       room.x = r.left / unit + width / 2 - view.width / 2;
       room.y = -(r.top / unit + scroll + height / 2);
-      room.tall = height;
-      room.scale = form.width ? Math.min(width / form.width, height / form.height) : 1;
+      Object.assign(room, { wide: width, tall: height });
       form.resize?.(width, height);
+    }
+    for (const title of titles) {
+      const r = title.element.getBoundingClientRect();
+      title.x = (r.left + r.width / 2) / unit - view.width / 2;
+      title.y = -((r.top + r.height / 2) / unit + scroll);
+    }
+  }
+
+  // Shows more of that side of each title that faces the eye.
+  function leanTitles() {
+    for (const title of titles) {
+      const y = title.y + scroll + view.height / 2;
+      if (Math.abs(y) > view.height * 0.7) continue;
+      const lean = [(eye[0] - title.x) / (view.width * 0.5), (y - eye[1]) / (view.height * 0.5)].map((v) => clamp(v, -1, 1));
+      if (Math.hypot(lean[0] - title.lean[0], lean[1] - title.lean[1]) < 0.015) continue;
+      title.lean = lean;
+      title.element.style.setProperty("--lean-x", lean[0].toFixed(3));
+      title.element.style.setProperty("--lean-y", lean[1].toFixed(3));
     }
   }
 
   /* --------------------------------------------------------------------- motion */
 
   const pointer = { x: 0, y: 0, force: 0, on: false };
-  const eye = [0, 0, EYE]; // moves a little with the pointer, for depth
+  const eye = [0, 0, EYE]; // stands before the active room and moves with the pointer, for depth
   const matrix = new Float32Array(16);
   const ripples = [];
   const tile = createTile();
@@ -124,13 +160,20 @@ export async function createStage(host, onError) {
   const leaves = new Float64Array(own); // when it sets off for the active room
   const again = new Uint8Array(own); // 1: it was still flying when it was sent on, 2: it is new
   const from = new Float32Array(own * STRIDE);
+  const beams = new Float32Array(MOST_BEAMS * 8); // the lines of light in this picture
+  let lines = 0; // how many of those there are
+  const shown = new Int8Array(copies).fill(-1); // the room each copy is in
+  let odd = false;
   let active = -1;
+  let arrived = 0; // when the tiles set off for it
+  let asked = null; // the project that has just been opened, and where the page was then
+  let held = null; // the room the reader is turning
   let motion = false;
   let pace = 0; // eases between standing still and running
   let time = STILL_AT; // runs the forms
   let clock = 0; // runs the flights
 
-  function write(at, o, scale, x, y, ink) {
+  function write(at, o, scale, x, y, ink, dim = 0) {
     data[at] = x + o.x * scale;
     data[at + 1] = y + o.y * scale;
     data[at + 2] = o.z * scale;
@@ -140,20 +183,46 @@ export async function createStage(host, onError) {
     data[at + 8] = o.nx; data[at + 9] = o.ny; data[at + 10] = o.nz;
     data[at + 11] = o.h * scale;
     data[at + 12] = o.plain ? 0 : ink;
+    data[at + 13] = 1 - (1 - o.fade) * (1 - dim);
+    data[at + 14] = (o.bulk || o.h / TILE) * scale;
   }
 
   function putInRoom(i, room) {
     tile.plain = false;
+    tile.fade = tile.bulk = 0;
     room.form.place(i, tile);
     // A form's spare tiles wait at its heart, too small to see.
     if (!tile.h) tile.x = tile.y = tile.z = tile.w = tile.glow = 0;
     write(i * STRIDE, tile, room.scale, room.x, room.y, inks[i]);
   }
 
+  // The dim copy of a form, without the tiles that are there themselves. Those that are
+  // about to land shrink it away; it fades in behind those that leave.
+  function putCopy(copy, r) {
+    const room = rooms[r];
+    const base = count + copy * own;
+    shown[copy] = r;
+    for (let i = 0; i < own; i++) {
+      const at = (base + i) * STRIDE;
+      data[at + 11] = 0;
+      if (where[i] === r) continue;
+      const size = r === active ? 1 - smooth(again[i] ? 0.6 : 0.72, 0.97, (clock - leaves[i]) / FLIGHT) : 1;
+      if (size < 0.02) continue;
+      tile.plain = false;
+      tile.fade = tile.bulk = 0;
+      room.form.place(i, tile);
+      if (!tile.h) continue;
+      tile.w *= size;
+      tile.h *= size;
+      write(at, tile, room.scale, room.x, room.y, inks[i], DIM * smooth(0, 0.7, clock - room.left[i]));
+    }
+  }
+
   function fly(i, room) {
     const at = i * STRIDE;
     if (where[i] >= 0) {
       from.set(data.subarray(at, at + STRIDE), at);
+      rooms[where[i]].left[i] = clock;
       where[i] = -1;
     }
     const age = (clock - leaves[i]) / FLIGHT;
@@ -220,6 +289,8 @@ export async function createStage(host, onError) {
     tile.h = TILE * size;
     tile.glow = lit ? 0.6 : 0;
     tile.plain = false;
+    tile.fade = lit ? 0 : 0.3;
+    tile.bulk = 0;
     write(i * STRIDE, tile, 1, 0, 0, 0.12);
   }
 
@@ -233,6 +304,7 @@ export async function createStage(host, onError) {
       const far = Math.hypot(x + pointer.x - ripple.x, y + pointer.y - ripple.y);
       force += (1 - ripple.age) * bump(Math.abs(far - ripple.age * 900) / 110);
     }
+    force *= Math.min((44 / Math.max(data[at + 11], 1)) ** 2, 1); // a whole page is too heavy
     if (force < 0.004) return;
     const push = force * 34;
     data[at] += data[at + 8] * push;
@@ -241,14 +313,21 @@ export async function createStage(host, onError) {
     data[at + 3] = Math.min(data[at + 3] + force * 0.85, 1);
   }
 
-  // Sends the tiles on when the reader has reached another room.
+  const isOpen = ({ element }) => element.dataset.open === "yes";
+  const onScreen = ({ y, tall }, margin) => Math.abs(y + scroll + view.height / 2) < (view.height + tall) / 2 + margin;
+
+  // Sends the tiles on when the reader has reached another room or opened a project.
   function assign() {
     const focus = -(scroll + view.height * FOCUS);
-    const away = ({ middle }, r) => Math.abs(middle - focus) - (r === active ? 60 : 0);
+    if (asked && (Math.abs(asked.scroll - scroll) > view.height * 0.5 || !isOpen(asked.room) || !onScreen(asked.room, 0))) asked = null;
+    const away = (room, r) =>
+      room === asked?.room ? -1 : Math.max(Math.abs(room.middle - focus) - (r === active ? 60 : 0) - (isOpen(room) ? 70 : 0), 0);
     const next = rooms.reduce((best, room, r) => (away(room, r) < away(rooms[best], best) ? r : best), 0);
     if (next === active) return;
     const first = active < 0;
     active = next;
+    arrived = clock;
+    rooms[active].form.arrive?.();
     rooms.forEach(({ element }, r) => element.toggleAttribute("data-here", r === active)); // its light goes on
     for (let i = 0; i < own; i++) {
       const at = i * STRIDE;
@@ -256,7 +335,7 @@ export async function createStage(host, onError) {
       if (first) {
         // On arrival they come out of the dark.
         from.set([(noise(i, 1) - 0.5) * view.width * 3, -(scroll + view.height / 2) + (noise(i, 2) - 0.5) * view.height * 3, -3400 - noise(i, 3) * 900, 0], at);
-        from.set([1, 0, 0, widths[i], 0, 0, 1, TILE, inks[i]], at + 4);
+        from.set([1, 0, 0, widths[i], 0, 0, 1, TILE, inks[i], 0, 1], at + 4);
         leaves[i] = clock + queue * 1.4;
         again[i] = 2;
       } else if (where[i] < 0) {
@@ -283,42 +362,90 @@ export async function createStage(host, onError) {
     matrix.set([0, ((scroll + view.height / 2) * EYE) / down, (2 * FAR * NEAR) / (NEAR - FAR) - deep * EYE, EYE], 12);
   }
 
+  // The part of the scene where shadows fall: around one room.
+  const around = ({ x, y, scale }) => [x, y, 0, 640 * scale];
+
   function draw() {
     canvas.style.transform = `translate3d(0, ${scroll * unit - bleed}px, 0)`;
     look();
     tiles.clear();
     const lookAt = [eye[0], eye[1] - scroll - view.height / 2, EYE];
     for (let i = own; i < end; i++) drift(i);
+    lines = 0;
     if (pace > 0 || motion) {
+      const room = rooms[active];
       let used = 1 << active;
-      for (const r of where) if (r >= 0) used |= 1 << r;
-      rooms.forEach((room, r) => used & (1 << r) && begin(room));
+      let away = false; // whether some tiles have not landed yet
+      for (const r of where) {
+        if (r >= 0) used |= 1 << r;
+        away ||= r !== active;
+      }
+      // A copy that only waits is brought up to date in every other picture.
+      const waiting = [];
+      odd = !odd;
+      rooms.forEach((other, r) => {
+        const copied = other.form.rests && waiting.length < copies && (r !== active || away) && onScreen(other, 120);
+        const needed = used & (1 << r);
+        const fresh = needed || shown[waiting.length] !== r || odd === Boolean(waiting.length % 2);
+        if (needed || (copied && fresh)) begin(other);
+        if (copied) waiting.push(fresh ? r : -1);
+      });
       for (let i = 0; i < own; i++) {
-        if (where[i] === active) putInRoom(i, rooms[active]);
-        else if (clock >= leaves[i]) fly(i, rooms[active]);
+        if (where[i] === active) putInRoom(i, room);
+        else if (clock >= leaves[i]) fly(i, room);
         else if (where[i] >= 0) putInRoom(i, rooms[where[i]]);
         else data.set(from.subarray(i * STRIDE, (i + 1) * STRIDE), i * STRIDE);
         if (pointer.force > 0.01 || ripples.length) disturb(i * STRIDE);
       }
-      tiles.draw(matrix, lookAt, 0, end);
+      waiting.forEach((r, copy) => r >= 0 && putCopy(copy, r));
+      const here = smooth(FLIGHT, FLIGHT + QUEUE + 0.4, clock - arrived);
+      connect(room, here);
+      tiles.draw(matrix, lookAt, [[own, end], [0, own], [count, count + waiting.length * own]], around(room), here * 0.85);
+      tiles.beams(matrix, lookAt, time, beams, lines);
+      tiles.finish();
       return;
     }
     // At rest every room shows its own form at once. Moving on starts from there.
     where.fill(active);
     again.fill(0);
-    tiles.draw(matrix, lookAt, own, end);
-    const seen = rooms.filter(({ y, tall }) => Math.abs(y + scroll + view.height / 2) < view.height / 2 + tall / 2 + 200);
-    for (const room of seen) {
-      begin(room);
+    tiles.draw(matrix, lookAt, [[own, end]]);
+    const before = eye[0];
+    for (const room of rooms) {
+      if (!onScreen(room, 200)) continue;
+      eye[0] = lookAt[0] = room.form.turns ? room.x : 0;
+      look();
+      begin(room, true);
       for (let i = 0; i < own; i++) putInRoom(i, room);
-      tiles.draw(matrix, lookAt, 0, own);
+      tiles.draw(matrix, lookAt, [[0, own]], around(room), 0.85);
+      lines = 0;
+      connect(room, 1);
+      tiles.beams(matrix, lookAt, time, beams, lines);
     }
+    eye[0] = before;
+    tiles.finish();
   }
 
-  function begin({ form, element, x }) {
+  // Gets a form ready for this picture: what the page asks of it and how it is turned.
+  function begin(room, still = false) {
+    const { form, element, x } = room;
     form.lit = Number(element.dataset.lit ?? -1);
-    form.lean = x / EYE;
+    form.open = element.dataset.open === "yes" ? 1 : element.dataset.open === "ajar" ? 0.16 : 0;
+    form.still = still;
+    form.lean = (x - eye[0]) / EYE;
+    const off = still ? 0 : clamp((room.y + scroll + view.height / 2) / view.height, -0.8, 0.8);
+    turned.yaw = room.spin + off * SWING;
+    turned.pitch = room.nod + off * NOD;
     form.begin(time);
+    room.scale = form.width ? Math.min(room.wide / form.width, room.tall / form.height) : 1;
+  }
+
+  // The lines of light between the parts of a form.
+  function connect({ form, scale, x, y }, strength) {
+    if (strength < 0.01) return;
+    form.beams?.((ax, ay, az, bx, by, bz, light, flow) => {
+      if (lines === MOST_BEAMS) return;
+      beams.set([x + ax * scale, y + ay * scale, az * scale, light * strength, x + bx * scale, y + by * scale, bz * scale, flow], lines++ * 8);
+    });
   }
 
   /* ----------------------------------------------------------------- frame loop */
@@ -342,6 +469,7 @@ export async function createStage(host, onError) {
   let stale = false; // the layout changed
   let live = true;
   let touched = performance.now(); // when the reader last did something
+  let asleep = false; // because nobody has, for a while
 
   function frame(now) {
     frameId = 0;
@@ -363,8 +491,14 @@ export async function createStage(host, onError) {
     last = now;
 
     // To spare the battery and the processor, it comes to rest when nobody is using it.
-    const running = motion && !((software || touch) && now - touched > 40000);
+    const running = motion && !((software || touch) && now - touched > 60000);
     pace = clamp(pace + (running ? dt : -dt) * 1.6, 0, 1);
+    // The page tells no story while its model does not move.
+    if (asleep !== (motion && !running)) {
+      asleep = !asleep;
+      rooms[active]?.element.toggleAttribute("data-here", !asleep);
+      if (!asleep) rooms[active]?.form.arrive?.(); // then it starts again
+    }
     time += dt * pace;
     // Where frames are slow, forms move slower, but tiles still arrive on time.
     clock += (Math.min(since, 250) / 1000) * Math.max(pace, 0.25);
@@ -379,11 +513,17 @@ export async function createStage(host, onError) {
     assign();
 
     const follow = pace > 0 ? 1 - Math.exp(-dt * 5) : 0;
-    pointer.force += ((pointer.on ? 1 : 0) - pointer.force) * follow;
-    eye[0] += ((pointer.on ? pointer.x * 0.16 : Math.sin(time * 0.31) * 26) - eye[0]) * follow * 0.6;
-    eye[1] += ((pointer.on ? pointer.y * 0.16 : Math.cos(time * 0.27) * 18) - eye[1]) * follow * 0.6;
+    // Models are small and easily disturbed, and they stay whole while they are turned.
+    const gentle = rooms[active].form.rests ? 0.4 : 1;
+    pointer.force += ((pointer.on && !held ? gentle : 0) - pointer.force) * follow;
+    const { form, x } = rooms[active];
+    const front = form.turns ? x : 0;
+    eye[0] += (front + (pointer.on ? (pointer.x - front) * 0.2 : Math.sin(time * 0.31) * 26) - eye[0]) * follow * 0.6;
+    eye[1] += ((pointer.on ? pointer.y * 0.2 : Math.cos(time * 0.27) * 18) - eye[1]) * follow * 0.6;
     for (const ripple of ripples) ripple.age += dt / 1.1;
     while (ripples.length && ripples[0].age >= 1) ripples.shift();
+    for (const room of rooms) settle(room, dt);
+    if (running) leanTitles();
 
     if (pace > 0 || motion) {
       tune(since);
@@ -401,6 +541,17 @@ export async function createStage(host, onError) {
     if (passing) wake();
   }
 
+  // A form that has been let go turns on for a while and then comes back to its front.
+  function settle(room, dt) {
+    if (room === held || !(room.spin || room.nod || room.whirl)) return;
+    room.spin = wrapped(room.spin + room.whirl * dt + Math.PI, Math.PI * 2) - Math.PI;
+    room.whirl *= Math.exp(-dt * 1.7);
+    const back = pace * (1 - smooth(0.05, 0.5, Math.abs(room.whirl)));
+    room.spin -= room.spin * (1 - Math.exp(-dt * 0.7 * back));
+    room.nod -= room.nod * (1 - Math.exp(-dt * 0.9 * back));
+    if (Math.abs(room.whirl) < 1e-3 && Math.abs(room.spin) < 1e-3 && Math.abs(room.nod) < 1e-3) room.whirl = room.spin = room.nod = 0;
+  }
+
   // Trades resolution for speed when frames keep arriving late, and gives it back once
   // they are on time. Where fewer pixels do not help, as on a phone that has begun to
   // save power, it goes back to all of them and accepts the pace.
@@ -412,7 +563,9 @@ export async function createStage(host, onError) {
     if (slow > 14) {
       slow = 0;
       if (effort === 1) before = mean;
-      if (effort > least()) {
+      if (tiles.rich && effort < 0.7) {
+        tiles.rich = false; // shadows and glow go before the picture gets blurred
+      } else if (effort > least()) {
         effort = Math.max(effort * 0.82, least());
       } else if (mean > before * 0.85) {
         effort = 1;
@@ -468,6 +621,39 @@ export async function createStage(host, onError) {
     pointer.on = false;
   }
 
+  // Dragging a form sideways turns it. On a touch screen, up and down still scrolls.
+  function grab(room, event) {
+    if (!room.form.turns || event.button) return;
+    let { clientX, clientY, timeStamp } = event;
+    held = room;
+    room.whirl = 0;
+    const drop = new AbortController();
+    const move = (next) => {
+      if (next.pointerId !== event.pointerId) return;
+      const [across, down] = [next.clientX - clientX, next.clientY - clientY];
+      const took = Math.max(next.timeStamp - timeStamp, 1) / 1000;
+      ({ clientX, clientY, timeStamp } = next);
+      room.spin += across * 0.0062;
+      if (next.pointerType !== "touch") room.nod = clamp(room.nod + down * 0.003, -0.3, 0.7);
+      room.whirl += (clamp((across * 0.0062) / took, -5, 5) - room.whirl) * 0.4;
+      room.element.toggleAttribute("data-held", true);
+      page.toggleAttribute("data-turned", true); // the page need not explain it any more
+      stir();
+    };
+    const end = (next) => {
+      if (next.pointerId !== event.pointerId) return;
+      drop.abort();
+      held = null;
+      if (!motion || next.timeStamp - timeStamp > 90) room.whirl = 0;
+      room.element.removeAttribute("data-held");
+      stir();
+    };
+    const options = { passive: true, signal: AbortSignal.any?.([drop.signal, listeners.signal]) ?? drop.signal };
+    window.addEventListener("pointermove", move, options);
+    window.addEventListener("pointerup", end, options);
+    window.addEventListener("pointercancel", end, options);
+  }
+
   function onContextLost(event) {
     event.preventDefault();
     live = false;
@@ -482,8 +668,17 @@ export async function createStage(host, onError) {
   }
 
   const resized = new ResizeObserver(refresh);
-  // Skills light up in turn by themselves, so this does not count as the reader's doing.
-  const relit = new MutationObserver(([{ target }]) => (!motion || target === rooms[active]?.element) && wake());
+  // Skills and steps light up in turn by themselves, so that does not count as the
+  // reader's doing. Opening a project does, and brings the tiles there.
+  const relit = new MutationObserver((changes) => {
+    for (const { target, attributeName } of changes) {
+      const room = rooms.find(({ element }) => element === target);
+      if (attributeName === "data-open") {
+        if (isOpen(room) && active >= 0) asked = { room, scroll };
+        stir();
+      } else if (!motion || room === rooms[active]) wake();
+    }
+  });
   const listeners = new AbortController();
   const on = (target, type, handler, passive = true) => target.addEventListener(type, handler, { passive, signal: listeners.signal });
 
@@ -500,7 +695,11 @@ export async function createStage(host, onError) {
   resize(quick());
   measure();
   resized.observe(host);
-  for (const { element } of rooms) relit.observe(element, { attributeFilter: ["data-lit"] });
+  for (const room of rooms) {
+    relit.observe(room.element, { attributeFilter: ["data-lit", "data-open"] });
+    resized.observe(room.element);
+    on(room.element, "pointerdown", (event) => grab(room, event));
+  }
   on(window, "resize", refresh);
   on(window, "scroll", stir);
   on(window, "keydown", () => motion && stir());

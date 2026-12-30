@@ -2,7 +2,8 @@
 // After editing, run `npm run cv` to rebuild public/CV_Master.pdf from it.
 //
 // The CV prints the full `highlights` and `stack`. The website stays short: it
-// shows each project's `brief` and `tools` instead.
+// shows each project's `brief` and, once it is opened, its `steps` and `tools`. The
+// model beside a project acts out those steps (src/scene/stories.js), so change both.
 
 export const PROFILE = {
   name: "Bui The Trung",
@@ -41,6 +42,11 @@ export const EXPERIENCE = [
           "LangGraph agent builder, deep-agent runtime with sub-agents, MCP connectors, and document-editing agents, served by FastAPI microservices on AWS EKS and Azure AKS. Team of four, focused on production stability.",
         brief: "I trace production bugs, fix them test-first, and check that answer quality does not drop.",
         tools: ["LangGraph", "MCP", "FastAPI", "Kubernetes", "Langfuse"],
+        steps: [
+          { title: "Trace", text: "Follow a failed run from agent to agent, to the spot where it broke." },
+          { title: "Fix", text: "Write a test that fails first, then the fix that makes it pass." },
+          { title: "Check", text: "Evaluate the agents again, so that no answer got worse." },
+        ],
         highlights: [
           "Triage, reproduce, and fix production bugs across the agent runtime, LLM and MCP integrations, document processing, backend services (PostgreSQL, Redis), and the React frontend.",
           "Write a failing pytest regression test before every fix, attach reproduction evidence to each pull request, and review teammates’ PRs in a Git-flow workflow.",
@@ -83,6 +89,11 @@ export const EXPERIENCE = [
         subtitle: "Japanese administrative text generation",
         brief: "Fine-tuned Tsuzumi-28B to write Japanese administrative documents.",
         tools: ["LoRA", "PyTorch", "LlamaFactory"],
+        steps: [
+          { title: "Prepare", text: "Turn more than 120 Japanese government regulations into training data." },
+          { title: "Fine-tune", text: "Slide small LoRA adapters into the model instead of retraining all of it." },
+          { title: "Write", text: "Structured input goes in, a compliant document comes out." },
+        ],
         highlights: [
           "Fine-tuned Tsuzumi-28B with LoRA on datasets derived from 120+ Japanese government regulations.",
           "Built the data preparation and fine-tuning pipelines, plus rewriting and generation workflows that turn structured inputs into compliant administrative documents.",
@@ -105,6 +116,11 @@ export const EXPERIENCE = [
         subtitle: "QC and consistency checking across PDFs",
         brief: "A RAG system that checks consistency across sets of PDFs.",
         tools: ["LlamaIndex", "Qdrant", "BM25"],
+        steps: [
+          { title: "Parse", text: "Read every PDF in the set and cut it into passages." },
+          { title: "Search", text: "Look by keyword and by meaning, then merge both rankings." },
+          { title: "Compare", text: "Lay matching passages side by side and point out what differs." },
+        ],
         highlights: [
           "Built the AI backend services that check consistency across multi-document PDF collections.",
           "Implemented the RAG pipeline: PDF parsing, hybrid BM25 and vector retrieval, query fusion, and context filtering.",
@@ -128,6 +144,11 @@ export const EXPERIENCE = [
         subtitle: "Multi-turn question answering over documents",
         brief: "Answers questions about documents over many turns.",
         tools: ["Gemini API", "FastAPI"],
+        steps: [
+          { title: "Ask", text: "A question comes in about the uploaded documents." },
+          { title: "Reuse", text: "Files that are already there are used again, not uploaded twice." },
+          { title: "Answer", text: "Every answer builds on the turns before it." },
+        ],
         highlights: [
           "Developed the LLM orchestration service behind document-based, multi-turn question answering.",
           "Implemented document reference management, file caching, and chat-history formatting so context carries across conversations.",
@@ -141,6 +162,11 @@ export const EXPERIENCE = [
         subtitle: "Ordering bot in a LINE Mini App",
         brief: "An agent that takes product orders inside a LINE Mini App.",
         tools: ["LangChain", "LINE Messaging API"],
+        steps: [
+          { title: "Chat", text: "A customer writes in the LINE Mini App." },
+          { title: "Look up", text: "The agent calls a tool to find the product." },
+          { title: "Order", text: "It fills in the order and places it." },
+        ],
         highlights: [
           "Built LangChain agents with tool calling for product inquiries and order placement.",
           "Developed backend services and product features for the ordering bot, which is integrated with a LINE Mini App.",
@@ -161,6 +187,10 @@ export const EXPERIENCE = [
         siteOnly: true, // left out of the PDF, as in the previous CV
         brief: "Turns requirement documents into proposal decks.",
         tools: [],
+        steps: [
+          { title: "Collect", text: "Requirements, specifications and reference material come in." },
+          { title: "Present", text: "A PowerPoint proposal comes out." },
+        ],
         highlights: [
           "Contributed to an internal product that turns requirement documents, specifications, and reference materials into PowerPoint proposal decks.",
         ],
